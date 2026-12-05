@@ -1,0 +1,51 @@
+﻿@{
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - Práctica S13</title>
+    @Styles.Render("~/Content/css")
+    @Scripts.Render("~/bundles/modernizr")
+</head>
+<body>
+    <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+        <div class="container">
+            @Html.ActionLink("Práctica S13", "Index", "Home", null, new { @class = "navbar-brand" })
+            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="menuPrincipal">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        @Html.ActionLink("Inicio", "Index", "Home", null, new { @class = "nav-link" + (controlador == "Home" ? " active" : "") })
+                    </li>
+                    <li class="nav-item">
+                        @Html.ActionLink("Consulta", "Index", "Consulta", null, new { @class = "nav-link" + (controlador == "Consulta" ? " active" : "") })
+                    </li>
+                    @* Opción Registro: la agregan los Integrantes 3/4/5 cuando exista RegistroController.
+                    <li class="nav-item">
+                        @Html.ActionLink("Registro", "Index", "Registro", null, new { @class = "nav-link" + (controlador == "Registro" ? " active" : "") })
+                    </li>
+                    *@
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-4">
+        @RenderBody()
+    </main>
+
+    <footer class="container border-top py-3 text-muted small">
+        &copy; @DateTime.Now.Year - Programación Avanzada · Práctica 3
+    </footer>
+
+    @Scripts.Render("~/bundles/jquery")
+    @Scripts.Render("~/bundles/bootstrap")
+    @RenderSection("scripts", required: false)
+</body>
+</html>

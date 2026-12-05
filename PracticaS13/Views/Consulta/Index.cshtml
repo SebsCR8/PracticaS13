@@ -1,0 +1,59 @@
+﻿@model IEnumerable<PracticaS13.Models.Principal>
+@{
+    ViewBag.Title = "Consulta";
+    // Formato monetario en colones solo para mostrar los importes
+    var culturaCR = new System.Globalization.CultureInfo("es-CR");
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end mb-3 gap-2">
+    <div>
+        <h2 class="h3 mb-1">Consulta de compras</h2>
+        <p class="text-muted mb-0">Listado de todas las compras registradas. Los pendientes se muestran primero.</p>
+    </div>
+    <span class="badge bg-secondary fs-6 fw-normal">
+        Total de compras: @Model.Count()
+    </span>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 tabla-consulta">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Código Compra</th>
+                    <th scope="col">Descripción</th>
+                    <th scope="col" class="text-end">Precio</th>
+                    <th scope="col" class="text-end">Saldo</th>
+                    <th scope="col" class="text-center">Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (!Model.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">No hay compras registradas.</td>
+                    </tr>
+                }
+                @foreach (var compra in Model)
+                {
+                    string claseEstado;
+                    switch (compra.Estado)
+                    {
+                        case "Pendiente": claseEstado = "bg-warning text-dark"; break;
+                        case "Cancelado": claseEstado = "bg-success"; break;
+                        default: claseEstado = "bg-secondary"; break;
+                    }
+                    <tr>
+                        <td class="fw-semibold">@compra.Id_Compra</td>
+                        <td>@compra.Descripcion</td>
+                        <td class="text-end">@compra.Precio.ToString("C2", culturaCR)</td>
+                        <td class="text-end">@compra.Saldo.ToString("C2", culturaCR)</td>
+                        <td class="text-center">
+                            <span class="badge rounded-pill @claseEstado">@compra.Estado</span>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

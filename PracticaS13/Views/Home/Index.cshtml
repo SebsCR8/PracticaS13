@@ -1,0 +1,10 @@
+﻿@{
+    ViewBag.Title = "Inicio";
+}
+
+@* Página de inicio básica. La personalización final del mensaje de bienvenida corresponde al Integrante 5. *@
+<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
+    <h1 class="h2 fw-bold">Bienvenido al Sistema de Compras y Abonos</h1>
+    <p class="lead text-muted mb-4">Consulte las compras registradas y sus saldos pendientes.</p>
+    <a href="@Url.Action("Index", "Consulta")" class="btn btn-primary">Ir a Consulta</a>
+</div>

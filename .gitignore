@@ -1,0 +1,7 @@
+/*
+!/.gitignore
+!/PracticaS13.sln
+!/PracticaS13/
+PracticaS13/bin/
+PracticaS13/obj/
+*.user

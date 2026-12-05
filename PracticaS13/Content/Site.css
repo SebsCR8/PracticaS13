@@ -1,0 +1,16 @@
+﻿body {
+    background-color: #f5f6f8;
+}
+
+.tabla-consulta th {
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+    color: #555;
+    white-space: nowrap;
+}
+
+.tabla-consulta td,
+.tabla-consulta th {
+    padding: .85rem 1rem;
+}
