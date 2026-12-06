@@ -1,47 +1,164 @@
 ﻿@{
-    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var controlador = Convert.ToString(ViewContext.RouteData.Values["controller"]);
 }
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>@ViewBag.Title - Práctica S13</title>
     @Styles.Render("~/Content/css")
     @Scripts.Render("~/bundles/modernizr")
+
+    <style>
+        body {
+            background: #f4f6fa;
+            color: #14233d;
+        }
+
+        .site-nav {
+            background: #101d35;
+            border-bottom: 1px solid #283b58;
+        }
+
+            .site-nav .nav-link {
+                color: #c9d6e8;
+                border-radius: .5rem;
+                padding: .5rem .85rem;
+            }
+
+                .site-nav .nav-link:hover,
+                .site-nav .nav-link:focus,
+                .site-nav .nav-link.active {
+                    color: #fff;
+                    background: #253b5e;
+                }
+
+        .site-footer {
+            color: #52627a;
+            border-top: 1px solid #dce3ec;
+        }
+
+        .home-cover {
+            display: grid;
+            align-items: center;
+            min-height: clamp(28rem, 68vh, 48rem);
+            padding: clamp(2rem, 5vw, 4.5rem);
+            border-radius: 1.25rem;
+            color: #fff;
+            background: radial-gradient(ellipse at 100% 0%, rgba(55, 153, 210, .35), transparent 55%), linear-gradient(120deg, #101d35 20%, #19496f);
+            box-shadow: 0 18px 40px rgba(16, 29, 53, .14);
+        }
+
+            .home-cover h1 {
+                max-width: 17ch;
+                font-size: clamp(2.4rem, 5vw, 4.25rem);
+                font-weight: 650;
+                line-height: 1.04;
+                letter-spacing: -.035em;
+            }
+
+            .home-cover p {
+                max-width: 45ch;
+                color: #dce9f7;
+            }
+
+        .home-shortcut {
+            padding: 1.75rem;
+            border: 1px solid rgba(218, 235, 255, .28);
+            border-radius: 1rem;
+            background: rgba(10, 27, 49, .36);
+        }
+
+            .home-shortcut .btn-outline-light {
+                border-color: #b9cde5;
+            }
+
+        .register-page {
+            max-width: 58rem;
+            margin-inline: auto;
+        }
+
+        .register-card {
+            background: #fff;
+            border: 1px solid #dce3ec;
+            border-radius: 1rem;
+            box-shadow: 0 12px 30px rgba(16, 29, 53, .07);
+        }
+
+        .register-fields {
+            padding: clamp(1.25rem, 4vw, 2rem);
+        }
+
+        .register-actions {
+            padding: 1rem clamp(1.25rem, 4vw, 2rem);
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .balance-panel {
+            padding: 1.25rem;
+            border: 1px solid #d6e4f5;
+            border-radius: .875rem;
+            background: #edf4ff;
+        }
+
+            .balance-panel .balance-value {
+                padding: .25rem 0;
+                color: #142f52;
+                font-size: clamp(1.35rem, 3vw, 1.8rem);
+                font-weight: 650;
+                font-variant-numeric: tabular-nums;
+            }
+
+        .field-validation-error {
+            display: block;
+            margin-top: .375rem;
+        }
+
+        .validation-summary-valid {
+            display: none;
+        }
+    </style>
 </head>
 <body>
-    <nav class="navbar navbar-expand-sm navbar-dark bg-dark">
+    <nav class="navbar navbar-expand-sm navbar-dark site-nav py-3"
+         aria-label="Menú principal">
         <div class="container">
-            @Html.ActionLink("Práctica S13", "Index", "Home", null, new { @class = "navbar-brand" })
-            <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                    aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+            @Html.ActionLink("Práctica S13", "Index", "Home", null,
+                     new { @class = "navbar-brand fw-semibold" })
+
+            <button type="button" class="navbar-toggler"
+                    data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-expanded="false"
+                    aria-label="Mostrar menú">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="menuPrincipal">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto gap-sm-2">
                     <li class="nav-item">
-                        @Html.ActionLink("Inicio", "Index", "Home", null, new { @class = "nav-link" + (controlador == "Home" ? " active" : "") })
+                        @Html.ActionLink("Inicio", "Index", "Home", null,
+                                 new { @class = "nav-link" + (controlador == "Home" ? " active" : "") })
                     </li>
                     <li class="nav-item">
-                        @Html.ActionLink("Consulta", "Index", "Consulta", null, new { @class = "nav-link" + (controlador == "Consulta" ? " active" : "") })
+                        @Html.ActionLink("Consulta", "Index", "Consulta", null,
+                                 new { @class = "nav-link" + (controlador == "Consulta" ? " active" : "") })
                     </li>
-                    @* Opción Registro: la agregan los Integrantes 3/4/5 cuando exista RegistroController.
                     <li class="nav-item">
-                        @Html.ActionLink("Registro", "Index", "Registro", null, new { @class = "nav-link" + (controlador == "Registro" ? " active" : "") })
+                        @Html.ActionLink("Registro", "Index", "Registro", null,
+                                 new { @class = "nav-link" + (controlador == "Registro" ? " active" : "") })
                     </li>
-                    *@
                 </ul>
             </div>
         </div>
     </nav>
 
-    <main class="container py-4">
+    <main class="@(controlador == "Home" ? "container-fluid px-3 px-md-5 py-4" : "container py-4 py-lg-5")">
         @RenderBody()
     </main>
 
-    <footer class="container border-top py-3 text-muted small">
-        &copy; @DateTime.Now.Year - Programación Avanzada · Práctica 3
+    <footer class="container site-footer py-3 small">
+        &copy; @DateTime.Now.Year · Programación Avanzada · Práctica 3
     </footer>
 
     @Scripts.Render("~/bundles/jquery")
