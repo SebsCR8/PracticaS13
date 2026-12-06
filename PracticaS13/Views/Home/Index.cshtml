@@ -2,9 +2,32 @@
     ViewBag.Title = "Inicio";
 }
 
-@* Página de inicio básica. La personalización final del mensaje de bienvenida corresponde al Integrante 5. *@
-<div class="p-4 p-md-5 mb-4 bg-white rounded-3 shadow-sm">
-    <h1 class="h2 fw-bold">Bienvenido al Sistema de Compras y Abonos</h1>
-    <p class="lead text-muted mb-4">Consulte las compras registradas y sus saldos pendientes.</p>
-    <a href="@Url.Action("Index", "Consulta")" class="btn btn-primary">Ir a Consulta</a>
-</div>
+<section class="home-cover" aria-labelledby="tituloInicio">
+    <div class="row align-items-center g-4 g-lg-5">
+        <div class="col-lg-7">
+            <h1 id="tituloInicio" class="mb-3">Sistema de Compras y Abonos</h1>
+
+            <p class="lead mb-4">
+                Bienvenido. Registre abonos a sus compras pendientes y consulte sus saldos.
+            </p>
+
+            <a href="@Url.Action("Index", "Registro")" class="btn btn-light px-4 py-2 fw-semibold">
+                Registrar abono
+            </a>
+        </div>
+
+        <div class="col-lg-5">
+            <section class="home-shortcut" aria-labelledby="tituloConsulta">
+                <h2 id="tituloConsulta" class="h4 mb-2">Consulta de compras</h2>
+
+                <p class="mb-3">
+                    Revise el precio, el saldo y el estado de cada compra registrada.
+                </p>
+
+                <a href="@Url.Action("Index", "Consulta")" class="btn btn-outline-light">
+                    Ver compras
+                </a>
+            </section>
+        </div>
+    </div>
+</section>

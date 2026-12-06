@@ -1,0 +1,181 @@
+﻿@model PracticaS13.Models.RegistroViewModel
+
+@{
+    ViewBag.Title = "Registro de abonos";
+}
+
+<div class="register-page">
+    <header class="mb-4">
+        <h1 class="h2 fw-bold mb-2">Registro de abonos</h1>
+        <p class="text-muted mb-0">
+            Seleccione una compra pendiente e indique cuánto desea abonar.
+        </p>
+    </header>
+
+    @using (Html.BeginForm("Index", "Registro", FormMethod.Post,
+        new { id = "formRegistro", @class = "register-card" }))
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="register-fields">
+            @Html.ValidationSummary(true, "", new { @class = "alert alert-danger" })
+
+            <div class="row g-4">
+                <div class="col-md-7">
+                    <div class="mb-4">
+                        @Html.LabelFor(m => m.Id_Compra, "Compra",
+                                 new { @class = "form-label fw-semibold" })
+
+                        @Html.DropDownListFor(
+                                 m => m.Id_Compra,
+                                 (System.Web.Mvc.SelectList)ViewBag.Compras,
+                                 "Seleccione una compra",
+                                 new { @class = "form-select" })
+
+                        @Html.ValidationMessageFor(m => m.Id_Compra, "",
+                                 new { @class = "text-danger small" })
+                    </div>
+
+                    <div>
+                        @Html.LabelFor(m => m.Abono, "Monto del abono",
+                                 new { @class = "form-label fw-semibold" })
+
+                        <div class="input-group">
+                            <span class="input-group-text" aria-hidden="true">₡</span>
+                            @Html.TextBoxFor(m => m.Abono, new
+                            {
+                                @class = "form-control",
+                                inputmode = "decimal",
+                                placeholder = "0,00"
+                            })
+                        </div>
+
+                        @Html.ValidationMessageFor(m => m.Abono, "",
+                                 new { @class = "text-danger small" })
+                        <div id="errorAbono" class="text-danger small mt-1" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="balance-panel">
+                        <label for="saldoAnterior" class="form-label fw-semibold mb-1">
+                            Saldo anterior
+                        </label>
+
+                        <input id="saldoAnterior" type="text"
+                               class="form-control-plaintext balance-value"
+                               placeholder="—" readonly />
+
+                        <p id="estadoSaldo" class="small text-muted mb-0" aria-live="polite">
+                            Seleccione una compra para ver su saldo.
+                        </p>
+                        <div id="errorSaldo" class="text-danger small" role="status"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="register-actions d-grid gap-2 d-sm-flex justify-content-sm-end">
+            <a href="@Url.Action("Index", "Consulta")" class="btn btn-outline-secondary px-4">
+                Ir a Consulta
+            </a>
+            <button id="btnAbonar" type="submit" class="btn btn-primary px-4" disabled>
+                Abonar
+            </button>
+        </div>
+    }
+</div>
+
+@section scripts {
+    @Scripts.Render("~/bundles/jqueryval")
+
+    <script>
+        $(function () {
+            var $compra = $("#Id_Compra");
+            var $abono = $("#Abono");
+            var $saldoAnterior = $("#saldoAnterior");
+            var $estadoSaldo = $("#estadoSaldo");
+            var $errorSaldo = $("#errorSaldo");
+            var $errorAbono = $("#errorAbono");
+            var $boton = $("#btnAbonar");
+            var saldo = null;
+            var solicitud = null;
+
+            function cargarSaldo() {
+                if (solicitud) {
+                    solicitud.abort();
+                }
+
+                saldo = null;
+                $saldoAnterior.val("");
+                $errorSaldo.text("");
+                $errorAbono.text("");
+                $boton.prop("disabled", true);
+
+                var idCompra = $compra.val();
+
+                if (!idCompra) {
+                    $estadoSaldo.text("Seleccione una compra para ver su saldo.");
+                    return;
+                }
+
+                $estadoSaldo.text("Consultando saldo…");
+
+                solicitud = $.getJSON(
+                    '@Url.Action("ObtenerSaldo", "Registro")',
+                    { idCompra: idCompra }
+                ).done(function (respuesta) {
+                    if (!respuesta || typeof respuesta.saldo !== "number") {
+                        $estadoSaldo.text("");
+                        $errorSaldo.text("No se pudo obtener el saldo de esta compra.");
+                        return;
+                    }
+
+                    saldo = respuesta.saldo;
+                    $saldoAnterior.val("₡ " + saldo.toLocaleString("es-CR", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 5
+                    }));
+                    $estadoSaldo.text("");
+                    $boton.prop("disabled", false);
+                }).fail(function (_, estado) {
+                    if (estado !== "abort") {
+                        $estadoSaldo.text("");
+                        $errorSaldo.text("No se pudo consultar el saldo. Seleccione la compra nuevamente.");
+                    }
+                });
+            }
+
+            $compra.on("change", cargarSaldo);
+
+            $abono.on("input", function () {
+                $errorAbono.text("");
+            });
+
+            $("#formRegistro").on("submit", function (evento) {
+                if (saldo === null) {
+                    evento.preventDefault();
+                    $errorSaldo.text("Seleccione una compra para consultar su saldo.");
+                    return;
+                }
+
+                var texto = $abono.val().trim();
+                if (!/^[0-9]+(?:[.,][0-9]{1,2})?$/.test(texto)) {
+                    evento.preventDefault();
+                    $errorAbono.text("Ingrese un monto con un máximo de dos decimales.");
+                    return;
+                }
+
+                var monto = Number(texto.replace(",", "."));
+                if (monto <= 0 || monto > saldo) {
+                    evento.preventDefault();
+                    $errorAbono.text(monto <= 0
+                        ? "El abono debe ser mayor que cero."
+                        : "El abono no puede superar el saldo anterior.");
+                }
+            });
+
+            cargarSaldo();
+        });
+    </script>
+}
