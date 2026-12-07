@@ -42,44 +42,63 @@
 
                         <div class="input-group">
                             <span class="input-group-text" aria-hidden="true">₡</span>
-                            @Html.TextBoxFor(m => m.Abono, new
-                            {
-                                @class = "form-control",
-                                inputmode = "decimal",
-                                placeholder = "0,00"
-                            })
+
+                            <input type="text"
+                                   id="AbonoVisual"
+                                   class="form-control"
+                                   inputmode="decimal"
+                                   placeholder="0,00"
+                                   autocomplete="off" />
+
+                            @Html.HiddenFor(m => m.Abono)
                         </div>
 
                         @Html.ValidationMessageFor(m => m.Abono, "",
-                                 new { @class = "text-danger small" })
-                        <div id="errorAbono" class="text-danger small mt-1" aria-live="polite"></div>
+                                 new
+                                 {
+                                     @class = "text-danger small",
+                                     id = "errorAbono"
+                                 })
                     </div>
                 </div>
 
                 <div class="col-md-5">
                     <div class="balance-panel">
-                        <label for="saldoAnterior" class="form-label fw-semibold mb-1">
+                        <label for="saldoAnterior"
+                               class="form-label fw-semibold mb-1">
                             Saldo anterior
                         </label>
 
-                        <input id="saldoAnterior" type="text"
+                        <input id="saldoAnterior"
+                               type="text"
                                class="form-control-plaintext balance-value"
-                               placeholder="—" readonly />
+                               placeholder="—"
+                               readonly />
 
-                        <p id="estadoSaldo" class="small text-muted mb-0" aria-live="polite">
+                        <p id="estadoSaldo"
+                           class="small text-muted mb-0"
+                           aria-live="polite">
                             Seleccione una compra para ver su saldo.
                         </p>
-                        <div id="errorSaldo" class="text-danger small" role="status"></div>
+
+                        <div id="errorSaldo"
+                             class="text-danger small"
+                             role="status"></div>
                     </div>
                 </div>
             </div>
         </div>
 
         <div class="register-actions d-grid gap-2 d-sm-flex justify-content-sm-end">
-            <a href="@Url.Action("Index", "Consulta")" class="btn btn-outline-secondary px-4">
+            <a href="@Url.Action("Index", "Consulta")"
+               class="btn btn-outline-secondary px-4">
                 Ir a Consulta
             </a>
-            <button id="btnAbonar" type="submit" class="btn btn-primary px-4" disabled>
+
+            <button id="btnAbonar"
+                    type="submit"
+                    class="btn btn-primary px-4"
+                    disabled>
                 Abonar
             </button>
         </div>
@@ -92,14 +111,40 @@
     <script>
         $(function () {
             var $compra = $("#Id_Compra");
-            var $abono = $("#Abono");
+            var $abono = $("#AbonoVisual");
+            var $abonoReal = $("#Abono");
             var $saldoAnterior = $("#saldoAnterior");
             var $estadoSaldo = $("#estadoSaldo");
             var $errorSaldo = $("#errorSaldo");
             var $errorAbono = $("#errorAbono");
             var $boton = $("#btnAbonar");
+
             var saldo = null;
             var solicitud = null;
+
+            // Formatear el monto agregando espacios a los miles.
+            function formatearMonto(valor) {
+                var texto = valor.replace(/\s/g, "");
+
+                // Conservar solamente números y separadores decimales.
+                texto = texto.replace(/[^0-9.,]/g, "");
+
+                // Permitir un solo separador decimal.
+                var separador = texto.search(/[.,]/);
+
+                if (separador !== -1) {
+                    var entero = texto.substring(0, separador);
+                    var decimal = texto.substring(separador + 1)
+                        .replace(/[.,]/g, "")
+                        .substring(0, 2);
+
+                    entero = entero.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+
+                    return entero + "," + decimal;
+                }
+
+                return texto.replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+            }
 
             function cargarSaldo() {
                 if (solicitud) {
@@ -115,7 +160,9 @@
                 var idCompra = $compra.val();
 
                 if (!idCompra) {
-                    $estadoSaldo.text("Seleccione una compra para ver su saldo.");
+                    $estadoSaldo.text(
+                        "Seleccione una compra para ver su saldo."
+                    );
                     return;
                 }
 
@@ -125,53 +172,106 @@
                     '@Url.Action("ObtenerSaldo", "Registro")',
                     { idCompra: idCompra }
                 ).done(function (respuesta) {
-                    if (!respuesta || typeof respuesta.saldo !== "number") {
+
+                    if (!respuesta ||
+                        typeof respuesta.saldo !== "number") {
+
                         $estadoSaldo.text("");
-                        $errorSaldo.text("No se pudo obtener el saldo de esta compra.");
+                        $errorSaldo.text(
+                            "No se pudo obtener el saldo de esta compra."
+                        );
                         return;
                     }
 
                     saldo = respuesta.saldo;
-                    $saldoAnterior.val("₡ " + saldo.toLocaleString("es-CR", {
-                        minimumFractionDigits: 2,
-                        maximumFractionDigits: 5
-                    }));
+
+                    $saldoAnterior.val(
+                        "₡ " + saldo.toLocaleString("es-CR", {
+                            minimumFractionDigits: 2,
+                            maximumFractionDigits: 5
+                        })
+                    );
+
                     $estadoSaldo.text("");
                     $boton.prop("disabled", false);
+
                 }).fail(function (_, estado) {
+
                     if (estado !== "abort") {
                         $estadoSaldo.text("");
-                        $errorSaldo.text("No se pudo consultar el saldo. Seleccione la compra nuevamente.");
+                        $errorSaldo.text(
+                            "No se pudo consultar el saldo. Seleccione la compra nuevamente."
+                        );
                     }
                 });
             }
 
+            // Consultar el saldo al cambiar la compra.
             $compra.on("change", cargarSaldo);
 
+            // Aplicar formato visual mientras se escribe.
             $abono.on("input", function () {
+                var valorFormateado = formatearMonto($abono.val());
+
+                $abono.val(valorFormateado);
                 $errorAbono.text("");
+
+                // Mantener sincronizado el valor que recibirá el servidor.
+                $abonoReal.val(valorFormateado.replace(/\s/g, ""));
             });
 
+            // Validaciones antes de enviar el formulario.
             $("#formRegistro").on("submit", function (evento) {
+
                 if (saldo === null) {
                     evento.preventDefault();
-                    $errorSaldo.text("Seleccione una compra para consultar su saldo.");
+
+                    $errorSaldo.text(
+                        "Seleccione una compra para consultar su saldo."
+                    );
+
                     return;
                 }
 
-                var texto = $abono.val().trim();
-                if (!/^[0-9]+(?:[.,][0-9]{1,2})?$/.test(texto)) {
+                var texto = $abono.val().replace(/\s/g, "").trim();
+
+                // Sincronizar el valor sin separadores de miles.
+                $abonoReal.val(texto);
+
+                // Validar que el campo no esté vacío.
+                if (texto === "") {
                     evento.preventDefault();
-                    $errorAbono.text("Ingrese un monto con un máximo de dos decimales.");
+
+                    $errorAbono.text(
+                        "Ingrese el monto del abono."
+                    );
+
+                    return;
+                }
+
+                // Validar el formato y máximo dos decimales.
+                if (!/^[0-9]+(?:,[0-9]{1,2})?$/.test(texto)) {
+                    evento.preventDefault();
+
+                    $errorAbono.text(
+                        "Ingrese un monto con un máximo de dos decimales."
+                    );
+
                     return;
                 }
 
                 var monto = Number(texto.replace(",", "."));
+
+                // Validar que el abono sea mayor que cero
+                // y que no supere el saldo anterior.
                 if (monto <= 0 || monto > saldo) {
                     evento.preventDefault();
-                    $errorAbono.text(monto <= 0
-                        ? "El abono debe ser mayor que cero."
-                        : "El abono no puede superar el saldo anterior.");
+
+                    $errorAbono.text(
+                        monto <= 0
+                            ? "El abono debe ser mayor que cero."
+                            : "El abono no puede superar el saldo anterior."
+                    );
                 }
             });
 
